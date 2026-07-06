@@ -26,17 +26,10 @@ CREATE TABLE personal_finance
     PRIMARY KEY (`id`)
 );
 
-SET GLOBAL local_infile = 1;
-
-LOAD DATA LOCAL INFILE 'C:/Users/billy/Desktop/DataSets/FinancialDataSet/Finance Dataset.csv'
-INTO TABLE  personal_finance	
-FIELDS TERMINATED BY ','
-LINES TERMINATED BY '\n'
-IGNORE 1 LINES;
-
 
 -- INCOME AND EXPENSES ANALYSIS
 -- 1. What is the total monthly income (salary + freelancing + mutual_funds)?
+
     SELECT 
     MONTH(date) AS num_month,
     MONTHNAME(date) AS month_name,
@@ -49,11 +42,13 @@ ORDER BY
     num_month;
 
 -- 2. What is the average salary over the entire dataset?
+
 SELECT
 	ROUND(AVG(salary),2) AS avg_salary
 FROM personal_finance;
 
 -- 3. Which source contributes the most to income: salary, freelancing, or mutual funds?
+
 SELECT 
 	SUM(salary) AS total_salary,
     SUM(freelancing) AS total_freelancing,
@@ -61,6 +56,7 @@ SELECT
 FROM personal_finance;
 
 -- 4. How much of the income goes into savings on average?
+
 SELECT 
     MONTH(date) AS num_month,
     MONTHNAME(date) AS month_name,
@@ -73,17 +69,20 @@ ORDER BY
     num_month;
 
 -- 5. What is the highest freelancing income recorded in a single month?
+
 SELECT 
 	MAX(freelancing) AS highest_freelancingIncome
 FROM personal_finance;
 
 -- 🏠 Expense Breakdown
 -- 6. What is the total spend on groceries and food across all records?
+
 SELECT 
 	SUM(groceries_food) AS total_groceriesFood
 FROM personal_finance;
 
 -- 7. Which expense category (rent, groceries, health, EMIs, leisure, shopping, travel, other) has the largest share of total expenses?
+
 SELECT 
     'house_rent' AS expense_category, SUM(house_rent) AS total_expense FROM personal_finance
 UNION ALL
@@ -104,6 +103,7 @@ ORDER BY total_expense DESC
 LIMIT 1;
 
 -- 8. Which month had the highest rent expense?
+
 SELECT
 	MONTH(date) AS month_num,
     MONTHNAME(date) AS month_name,
@@ -114,18 +114,21 @@ GROUP BY
     MONTHNAME(date);
 
 -- 9. How much is spent on health vs leisure over the whole dataset?
+
 SELECT
 	SUM(health) AS total_health,
     SUM(leisure) AS total_leisure
 FROM personal_finance;
 
 -- 10. What percentage of income is spent on EMIs?
+
 SELECT 
     (SUM(EMIs) / SUM(salary + freelancing + mutual_funds)) * 100 AS emi_percentageOfIncome
 FROM personal_finance;
 
 -- 📈 Savings & Investments
 -- 11. What is the average savings per month?
+
 SELECT 
     MONTH(date) AS month_num,
     MONTHNAME(date) AS month_name,
@@ -138,6 +141,7 @@ ORDER BY
     month_num;
 
 -- 12. In which month was the highest savings recorded?
+
 SELECT 
     MONTH(date) AS month_num,
     MONTHNAME(date) AS month_name,
@@ -150,6 +154,7 @@ GROUP BY
 ORDER BY savings DESC;
 
 -- 13. How does savings trend look over time (increasing or decreasing)?
+
 SELECT 
     YEAR(date) AS year_num,
     MONTH(date) AS month_num,
@@ -165,6 +170,7 @@ ORDER BY
     month_num;
 
 -- 14. What percentage of income is allocated to investments (mutual funds + fixed deposit + emergency fund)?
+
 SELECT 
     ROUND((SUM(mutual_funds) + SUM(fixed_deposit) + SUM(emergency_fund)) 
         / (SUM(salary) + SUM(freelancing) + SUM(mutual_funds)) * 100, 2
@@ -172,6 +178,7 @@ SELECT
 FROM personal_finance;
 
 -- 15. Compare liquid_cash levels month by month.
+
 SELECT 
     YEAR(date) AS year_num,
     MONTH(date) AS month_num,
@@ -189,6 +196,7 @@ ORDER BY
 
 -- 📅 Trends & Patterns
 -- 16. How do expenses vary by month?
+
 SELECT 
     YEAR(date) AS year_num,
     MONTH(date) AS month_num,
@@ -205,6 +213,7 @@ ORDER BY
     month_num;
 
 -- 17. Is there a seasonal spike in travel or shopping?
+
 SELECT 
     YEAR(date) AS year_num,
     MONTH(date) AS month_num,
@@ -221,6 +230,7 @@ ORDER BY
     month_num;
 
 -- 18. How does total income vs total expenses vary over time?
+
 SELECT 
     YEAR(date) AS year_num,
     MONTH(date) AS month_num,
@@ -237,6 +247,7 @@ ORDER BY
     month_num;
 
 -- 19. Which months had negative savings (expenses > income)?
+
 SELECT 
     YEAR(date) AS year_num,
     MONTH(date) AS month_num,
@@ -256,6 +267,7 @@ ORDER BY
     month_num;
 
 -- 20. Calculate the yearly total income, expenses, and savings.
+
 SELECT 
     YEAR(date) AS year_num,
     SUM(salary + freelancing + mutual_funds) AS total_income,
@@ -268,6 +280,7 @@ ORDER BY year_num;
 
 -- ⚡ Advanced / Combined Queries
 -- 21. What is the correlation between income and savings?
+
 SELECT 
     (
         (COUNT(*) * SUM(income * savings)) - (SUM(income) * SUM(savings))
@@ -284,6 +297,7 @@ FROM (
 ) AS t;
 
 -- 22. Identify the top 3 expense categories for each month.
+
 WITH monthly_expenses AS (
     SELECT 
         MONTH(date) AS num_month,
@@ -337,6 +351,7 @@ WHERE rownum <= 3
 ORDER BY num_month, rownum;
 
 -- 23. Calculate the net worth growth (sum of savings + investments + liquid cash) over time.
+
 SELECT 
     YEAR(date) AS year,
     MONTH(date) AS month,
@@ -352,6 +367,7 @@ ORDER BY
     month;
 
 -- 24. What would the savings be if rent was reduced by 10% each month?
+
 SELECT 
     YEAR(date) AS year,
     MONTH(date) AS month,
